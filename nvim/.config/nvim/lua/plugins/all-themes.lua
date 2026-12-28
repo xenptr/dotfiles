@@ -1,9 +1,4 @@
--- All omarchy themes disabled to reduce parallel git clones on startup.
--- To re-enable, change `return {}` below to `return themes`.
-return {}
-
--- luacheck: push ignore
-local themes = {
+return {
 	-- Load all theme plugins but don't apply them
 	-- This ensures all colorschemes are available for hot-reloading
 	--
@@ -123,4 +118,3 @@ local themes = {
 		priority = 1000,
 	},
 }
--- luacheck: pop
