@@ -1,22 +1,26 @@
 [ -f ~/.profile ] && source ~/.profile
 
-# --- Prompt ---
-eval "$(starship init zsh)"
+# omarchy-aftertouch: current Omarchy feature layer (sourced FIRST so personal
+# settings below override Omarchy defaults, and duplicates below stay disabled)
+source "$HOME/omarchy-aftertouch/zsh/omarchy.zsh"
 
-# --- mise ---
-if command -v mise &> /dev/null; then
-  # export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$HOME/.local/share/omarchy/bin:$PATH"
-  eval "$(mise activate zsh)"
-fi
+# --- Prompt --- (loaded by omarchy-zsh/shell/inits)
+# eval "$(starship init zsh)"
 
-# --- fzf and zoxide integration ---
-if command -v fzf >/dev/null 2>&1; then
-  eval "$(fzf --zsh)"
-fi
+# --- mise --- (loaded by omarchy-zsh/shell/inits)
+# if command -v mise &> /dev/null; then
+#   # export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$HOME/.local/share/omarchy/bin:$PATH"
+#   eval "$(mise activate zsh)"
+# fi
 
-if command -v zoxide >/dev/null 2>&1; then
-  eval "$(zoxide init --cmd cd zsh)"
-fi
+# --- fzf and zoxide integration --- (loaded by omarchy-zsh/shell/inits)
+# if command -v fzf >/dev/null 2>&1; then
+#   eval "$(fzf --zsh)"
+# fi
+#
+# if command -v zoxide >/dev/null 2>&1; then
+#   eval "$(zoxide init --cmd cd zsh)"
+# fi
 
 # --- Zinit Plugin Manager ---
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
@@ -26,18 +30,19 @@ if [ ! -d "$ZINIT_HOME" ]; then
 fi
 source "${ZINIT_HOME}/zinit.zsh"
 
-# --- Completion ---
-autoload -Uz compinit
-compinit -d ~/.zcompdump-$HOST
+# --- Completion --- (loaded by omarchy-zsh/shell/zoptions)
+# autoload -Uz compinit
+# compinit -d ~/.zcompdump-$HOST
 
 # --- Plugins via zinit ---
 zinit light zsh-users/zsh-autosuggestions
 zinit light zsh-users/zsh-completions
 zinit light Aloxaf/fzf-tab
-zinit light zsh-users/zsh-syntax-highlighting
+# zsh-syntax-highlighting is loaded by omarchy-zsh/shell/zoptions
+# zinit light zsh-users/zsh-syntax-highlighting
 
-# --- History ---
-HISTFILE=~/.histfile
+# --- History --- (HISTFILE kept as ~/.zsh_history from omarchy-zsh/shell/zoptions)
+# HISTFILE=~/.histfile
 HISTSIZE=32768
 SAVEHIST=$HISTSIZE
 HISTDUP=erase
@@ -189,5 +194,8 @@ export PATH="$GOBIN:$PATH"
 
 . "$HOME/.local/share/../bin/env"
 
-# omarchy-aftertouch: current Omarchy feature layer
-source "/home/exploiter/omarchy-aftertouch/zsh/omarchy.zsh"
+# omarchy-aftertouch: moved to the top of this file so personal settings win
+# source "/home/exploiter/omarchy-aftertouch/zsh/omarchy.zsh"
+
+# opencode (installed via pacman at /usr/bin/opencode)
+# export PATH=/home/exploiter/.opencode/bin:$PATH
