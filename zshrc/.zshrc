@@ -193,6 +193,17 @@ export PATH="$GOBIN:$PATH"
 [[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
 
 . "$HOME/.local/share/../bin/env"
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+
+# Update terminal window/tab title to the running command (mirrors Omarchy bash PS0)
+if [[ -o interactive && ${TERM:-} != "dumb" && ${TERM:-} != "linux" ]]; then
+  autoload -Uz add-zsh-hook
+  _omarchy_set_title() {
+    local cmd="${1%%[[:space:]]*}"
+    [[ -n $cmd ]] && printf '\033]2;%s\007' "${cmd##*/}"
+  }
+  add-zsh-hook preexec _omarchy_set_title
+fi
 
 # omarchy-aftertouch: moved to the top of this file so personal settings win
 # source "/home/exploiter/omarchy-aftertouch/zsh/omarchy.zsh"
