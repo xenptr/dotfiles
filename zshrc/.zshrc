@@ -38,6 +38,9 @@ source "${ZINIT_HOME}/zinit.zsh"
 zinit light zsh-users/zsh-autosuggestions
 zinit light zsh-users/zsh-completions
 zinit light Aloxaf/fzf-tab
+# Stop Omarchy's precmd hook from resetting Tab away from fzf-tab on every prompt
+autoload -Uz add-zsh-hook
+add-zsh-hook -d precmd _omarchy-bind-tab-completion 2>/dev/null
 # zsh-syntax-highlighting is loaded by omarchy-zsh/shell/zoptions
 # zinit light zsh-users/zsh-syntax-highlighting
 
@@ -64,13 +67,17 @@ setopt autocd extendedglob nomatch
 bindkey -e
 
 # --- Completion styling ---
+# Kept: richer matcher-list than Omarchy's default
 zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+# Same as omarchy-zsh/shell/zoptions
+# zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+# Required by fzf-tab so Zsh's native menu select doesn't clash with it
 zstyle ':completion:*' menu no
 zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls --color "$realpath"'
 zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'ls --color "$realpath"'
 zstyle ':completion:*' mark-symlinked-directories yes
-zstyle ':completion:*' match-hidden-files false
+# Same as omarchy-zsh/shell/zoptions (`off`)
+# zstyle ':completion:*' match-hidden-files false
 zstyle -e ':completion:*:(ssh|scp|sftp|rsh|rsync):hosts' hosts 'reply=(${=${${(f)"$(cat {/etc/ssh_,~/.ssh/known_}hosts(|2)(N) /dev/null)"}%%[# ]*}//,/ })'
 
 
@@ -85,18 +92,19 @@ fi
 
 alias ff="fzf --preview 'bat --style=numbers --color=always {}'"
 
-if command -v zoxide &> /dev/null; then
-  alias cd="zd"
-  zd() {
-    if [ $# -eq 0 ]; then
-      builtin cd ~ && return
-    elif [ -d "$1" ]; then
-      builtin cd "$1"
-    else
-      z "$@" && printf "\U000F17A9 " && pwd || echo "Error: Directory not found"
-    fi
-  }
-fi
+# Same as Omarchy's default/bash/aliases (Omarchy's also returns exit code 1 on error)
+# if command -v zoxide &> /dev/null; then
+#   alias cd="zd"
+#   zd() {
+#     if [ $# -eq 0 ]; then
+#       builtin cd ~ && return
+#     elif [ -d "$1" ]; then
+#       builtin cd "$1"
+#     else
+#       z "$@" && printf "\U000F17A9 " && pwd || echo "Error: Directory not found"
+#     fi
+#   }
+# fi
 
 new_tmux () {
   session_dir=$(zoxide query --list | fzf)
@@ -140,10 +148,10 @@ yank_path() {
 
 alias yp=yank_path
 
-# Open file/URL in default app (background)
-open() {
-  xdg-open "$@" >/dev/null 2>&1 &
-}
+# Open file/URL in default app (background) — same as Omarchy's (subshell avoids job spam)
+# open() {
+#   xdg-open "$@" >/dev/null 2>&1 &
+# }
 
 # --- Common navigation ---
 alias ..='cd ..'
@@ -161,7 +169,8 @@ alias cp='cp -i'
 alias mv='mv -i'
 alias vim='nvim'
 alias c='clear'
-n() { if [ "$#" -eq 0 ]; then nvim .; else nvim "$@"; fi; } # Open Neovim n current dir or specific file
+# Same as Omarchy's default/bash/aliases (uses `command nvim`)
+# n() { if [ "$#" -eq 0 ]; then nvim .; else nvim "$@"; fi; } # Open Neovim n current dir or specific file
 
 # --- Git ---
 alias g='git'
@@ -170,7 +179,8 @@ alias gcam='git commit -a -m'
 alias gcad='git commit -a --amend'
 
 # --- Keybindings ---
-bindkey '^R' history-incremental-search-backward
+# Let fzf's key-bindings.zsh (loaded via omarchy.zsh) own ^R for fuzzy history search
+# bindkey '^R' history-incremental-search-backward
 bindkey '^p' history-search-backward
 bindkey '^n' history-search-forward
 bindkey '^[w' kill-region
